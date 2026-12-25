@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EAPCET Practice Hub</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--pale:#eff6ff;--ink:#182235}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:var(--ink)}
+header{background:linear-gradient(120deg,#14213d,#2563eb);color:white;padding:26px 18px}
+header h1{margin:0 0 8px;font-size:27px}header p{margin:0;opacity:.9}
+main{max-width:850px;margin:22px auto;padding:0 14px}.panel{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #15294b12}
+h2{margin:0 0 14px;font-size:20px}.muted{color:#64748b;font-size:14px}
+label{display:block;font-weight:600;margin:12px 0 6px}select,button{width:100%;padding:13px;border-radius:10px;border:1px solid #cbd5e1;font-size:16px}
+button{background:var(--blue);color:white;border:0;font-weight:700;margin-top:16px;cursor:pointer}
+button.secondary{background:#e8efff;color:#1d4ed8}button:disabled{opacity:.5}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.choice{border:1px solid #dbe3ef;border-radius:10px;padding:12px;background:#fff;cursor:pointer}.choice input{margin-right:7px}
+#quiz,#result{display:none}.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#475569;font-size:14px}
+.question{font-size:19px;line-height:1.45;margin:18px 0}.answer{display:block;border:1px solid #dbe3ef;padding:13px;border-radius:10px;margin:9px 0;cursor:pointer}.answer input{margin-right:9px}
+.feedback{background:#f1f5f9;border-radius:10px;padding:12px;margin-top:10px}.good{color:#15803d}.bad{color:#b91c1c}
+footer{text-align:center;color:#64748b;padding:22px;font-size:13px}
+</style></head>
+<body>
+<header><h1>🎓 EAPCET Practice Hub</h1><p>Practice smart. Learn step by step. Prepare with confidence.</p></header>
+<main>
+<section id="setup" class="panel">
+<h2>Start your practice test</h2><p class="muted">No registration required. Choose your stream and test type.</p>
+<label for="stream">Select stream</label><select id="stream"><option value="MPC">MPC</option><option value="BiPC">BiPC</option></select>
+<label for="mode">Choose test type</label><select id="mode"><option value="chapter">Chapter-wise practice</option><option value="subject">Subject-wise test</option><option value="random">Random practice test</option><option value="mock">AP EAPCET pattern mock test</option></select>
+<label for="subject">Select subject</label><select id="subject"></select>
+<label for="count">Number of questions</label><select id="count"><option>10</option><option selected>20</option><option>30</option></select>
+<button id="start">Start Test</button>
+<p class="muted">This is an initial demo with sample questions. A complete official-syllabus question bank will be added after verification.</p>
+</section>
+<section id="quiz" class="panel">
+<div class="topline"><span id="progress"></span><span id="scorelive"></span></div>
+<div class="question" id="question"></div><div id="answers"></div>
+<button class="secondary" id="next">Next Question</button><button id="submit">Submit Test</button>
+</section>
+<section id="result" class="panel">
+<h2>Your result</h2><div id="summary"></div><div id="review"></div><button id="again">Take Another Test</button>
+</section>
+</main><footer> EAPCET Practice Hub • Demo version</footer>
+<script>
+const banks={
+"Mathematics":[
+{q:"If 2x + 5 = 13, then x is:",a:["3","4","5","6"],c:1,e:"2x = 13 − 5 = 8, so x = 4."},
+{q:"The derivative of x² is:",a:["x","2x","x³","2"],c:1,e:"Using the power rule, d(x²)/dx = 2x."},
+{q:"The value of sin 30° is:",a:["0","1/2","√3/2","1"],c:1,e:"sin 30° = 1/2."}
+],
+"Physics":[
+{q:"The SI unit of force is:",a:["Joule","Watt","Newton","Pascal"],c:2,e:"Force is measured in newtons (N)."},
+{q:"Which quantity is a scalar?",a:["Velocity","Displacement","Speed","Force"],c:2,e:"Speed has magnitude only, so it is a scalar."},
+{q:"The SI unit of electric current is:",a:["Volt","Ampere","Ohm","Coulomb"],c:1,e:"Electric current is measured in amperes (A)."}
+],
+"Chemistry":[
+{q:"The chemical symbol of Sodium is:",a:["So","S","Na","Sd"],c:2,e:"Sodium's symbol is Na."},
+{q:"A solution with pH 7 at 25°C is:",a:["Acidic","Basic","Neutral","Salty"],c:2,e:"At 25°C, pH 7 is neutral."},
+{q:"The number of atoms in one molecule of O₂ is:",a:["1","2","3","4"],c:1,e:"O₂ contains two oxygen atoms."}
+],
+"Botany":[
+{q:"The powerhouse of the cell is:",a:["Nucleus","Mitochondrion","Ribosome","Golgi body"],c:1,e:"Mitochondria produce most cellular ATP."},
+{q:"Photosynthesis mainly occurs in:",a:["Mitochondria","Chloroplasts","Nucleus","Vacuole"],c:1,e:"Chloroplasts contain chlorophyll and are the main site of photosynthesis."}
+],
+"Zoology":[
+{q:"The basic structural and functional unit of life is:",a:["Tissue","Organ","Cell","Organ system"],c:2,e:"The cell is the basic unit of life."},
+{q:"Which blood cells help in clotting?",a:["RBCs","WBCs","Platelets","Plasma"],c:2,e:"Platelets help blood clot."}
+]};
+const stream=document.getElementById('stream'),subject=document.getElementById('subject'),mode=document.getElementById('mode');
+function fillSubjects(){let s=stream.value==="MPC"?["Mathematics","Physics","Chemistry"]:["Botany","Zoology","Physics","Chemistry"];subject.innerHTML=s.map(x=>`<option>${x}</option>`).join('');}
+stream.onchange=fillSubjects;fillSubjects();
+let questions=[],idx=0,chosen=[],finished=false;
+function build(){let pool=mode.value==="subject"?banks[subject.value]:Object.values(banks).flat();if(stream.value==="MPC")pool=pool.filter(q=>!banks.Botany.includes(q)&&!banks.Zoology.includes(q));else pool=pool.filter(q=>!banks.Mathematics.includes(q));let n=mode.value==="mock"?160:Number(document.getElementById('count').value);questions=Array.from({length:n},(_,i)=>pool[i%pool.length]);chosen=Array(n).fill(-1);idx=0;}
+function draw(){document.getElementById('progress').textContent=`Question ${idx+1} of ${questions.length}`;document.getElementById('scorelive').textContent=`Answered: ${chosen.filter(x=>x>=0).length}`;let q=questions[idx];document.getElementById('question').textContent=q.q;document.getElementById('answers').innerHTML=q.a.map((a,i)=>`<label class="answer"><input type="radio" name="ans" value="${i}" ${chosen[idx]===i?'checked':''}>${String.fromCharCode(65+i)}. ${a}</label>`).join('');document.querySelectorAll('input[name=ans]').forEach(el=>el.onchange=()=>{chosen[idx]=Number(el.value);document.getElementById('scorelive').textContent=`Answered: ${chosen.filter(x=>x>=0).length}`;});document.getElementById('next').textContent=idx===questions.length-1?"Back to first":"Next Question";}
+document.getElementById('start').onclick=()=>{build();document.getElementById('setup').style.display='none';document.getElementById('quiz').style.display='block';draw();};
+document.getElementById('next').onclick=()=>{idx=(idx+1)%questions.length;draw();};
+document.getElementById('submit').onclick=()=>{let correct=0;questions.forEach((q,i)=>{if(chosen[i]===q.c)correct++;});document.getElementById('quiz').style.display='none';document.getElementById('result').style.display='block';document.getElementById('summary').innerHTML=`<p><b>Score:</b> ${correct} / ${questions.length}</p><p><b>Correct:</b> ${correct} &nbsp; <b>Wrong:</b> ${chosen.filter((v,i)=>v>=0&&v!==questions[i].c).length} &nbsp; <b>Unanswered:</b> ${chosen.filter(v=>v<0).length}</p><p><b>Percentage:</b> ${(correct/questions.length*100).toFixed(1)}%</p>`;document.getElementById('review').innerHTML='<h3>Answer explanations</h3>'+questions.map((q,i)=>`<div class="feedback"><b>Q${i+1}. ${q.q}</b><p class="${chosen[i]===q.c?'good':'bad'}">Your answer: ${chosen[i]<0?'Not answered':q.a[chosen[i]]} | Correct answer: ${q.a[q.c]}</p><p>${q.e}</p></div>`).join('');};
+document.getElementById('again').onclick=()=>{document.getElementById('result').style.display='none';document.getElementById('setup').style.display='block';};
+</script></body></html>
